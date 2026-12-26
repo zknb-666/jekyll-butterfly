@@ -96,7 +96,7 @@ share: 分享
 
 rightside:
   readmode_title: 閱讀模式
-  translate_title: 繁簡轉換
+  translate_title: 簡繁轉換
   night_mode_title: 切換日夜模式
   back_to_top: 回到頂部
   toc: 目錄
@@ -119,5 +119,6 @@ Snackbar:
 
 loading: 正在加載...
 load_more: 加載更多
+gallery_error: 畫廊加載失敗
 
 error404: 未找到頁面

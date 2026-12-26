@@ -1,69 +1,104 @@
-# Welcome to Jekyll!
-#
-# This config file is meant for settings that affect your whole blog, values
-# which you are expected to set up once and rarely edit after that. If you find
-# yourself editing this file very often, consider using Jekyll's data files
-# feature for the data you need to update frequently.
-#
-# For technical reasons, this file is *NOT* reloaded automatically when you use
-# 'bundle exec jekyll serve'. If you change this file, please restart the server process.
-#
-# If you need help with YAML syntax, here are some quick references for you:
-# https://learn-the-web.algonquindesign.ca/topics/markdown-yaml-cheat-sheet/#yaml
-# https://learnxinyminutes.com/docs/yaml/
-#
-# Site settings
-# These are used to personalize your new site. If you look in the HTML files,
-# you will see them accessed via {{ site.title }}, {{ site.email }}, and so on.
-# You can create any custom variable you would like, and they will be accessible
-# in the templates via {{ site.myvariable }}.
+# =============================================================================
+# Jekyll site configuration — Butterfly theme port
+# Maps to Hexo's `_config.yml`. Theme options live in `_data/butterfly.yml`.
+# =============================================================================
 
-title: Hexo
-email: your-email@example.com
-description: A Butterfly-style blog powered by Jekyll
+# Site settings (Hexo: title / subtitle / description / author / language / timezone)
+title: Butterfly
+subtitle: ""
+description: "A Butterfly-style blog benchmark"
+keywords: blog
+author: John Doe
+email:
+
+lang: zh-CN            # Hexo: language
+timezone: Asia/Shanghai # Hexo: timezone
+
+# URL (keep in sync with the Hexo benchmark so absolute links are identical)
+url: "http://localhost:4001"
 baseurl: ""
-url: ""
-lang: zh-CN
-timezone: Asia/Shanghai
 
-author:
-  name: John Doe
-  github: https://github.com/xxxxxx
-
+# Output (Hexo: permalink / tag_dir / category_dir / archive_dir)
 permalink: /:year/:month/:day/:title/
+tag_dir: tags
+category_dir: categories
+archive_dir: archives
 
-# Build settings
-plugins:
-  - jekyll-feed
+# Pagination (Hexo: index_generator.per_page / per_page / pagination_dir)
+per_page: 5
+index_posts_per_page: 5
+archive_per_page: 5
+tag_per_page: 10
+category_per_page: 10
 
+# Dates (Hexo: date_format / time_format)
+date_format: "%Y-%m-%d"
+time_format: "%H:%M:%S"
+full_date_format: "%Y-%m-%d %H:%M:%S"
+
+# Markdown (Hexo: marked). Code blocks are post-processed into Hexo's
+# `figure.highlight` structure by `_plugins/butterfly/markdown.rb`.
 markdown: kramdown
 highlighter: rouge
 
 kramdown:
   input: GFM
+  auto_ids: true
+  auto_id_prefix: ""
+  auto_id_stripping: false
+  syntax_highlighter: rouge
+  hard_wrap: false
+  entity_output: as_char
+  toc_levels: "1..6"
+  footnote_nr: 1
+  smart_quotes: "lsquo,rsquo,ldquo,rdquo"
+  guess_lang: false
 
+rouge:
+  css_class: ""
+
+# Build settings
+plugins:
+  - jekyll-feed
+
+exclude:
+  - .sass-cache/
+  - .jekyll-cache/
+  - gemfiles/
+  - Gemfile
+  - Gemfile.lock
+  - node_modules/
+  - vendor/bundle/
+  - vendor/cache/
+  - vendor/gems/
+  - vendor/ruby/
+  - tests/
+  - tools/
+  - README.md
+  - CHANGELOG.md
+
+include:
+  - _pages
+
+# Post defaults (Hexo: default_layout / post_meta defaults)
 defaults:
   - scope:
       path: ""
+      type: posts
     values:
-      image: /assets/img/butterfly-icon.png
+      layout: post
+      comments: true
+  - scope:
+      path: ""
+      type: pages
+    values:
+      layout: page
 
-# Exclude from processing.
-# The following items will not be processed, by default.
-# Any item listed under the `exclude:` key here will be automatically added to
-# the internal "default list".
-#
-# Excluded items can be processed by explicitly listing the directories or
-# their entries' file path in the `include:` list.
-#
-# exclude:
-#   - .sass-cache/
-#   - .jekyll-cache/
-#   - gemfiles/
-#   - Gemfile
-#   - Gemfile.lock
-#   - node_modules/
-#   - vendor/bundle/
-#   - vendor/cache/
-#   - vendor/gems/
-#   - vendor/ruby/
+# Empty collections (we generate tag/category/archive pages ourselves so that
+# URLs match Hexo exactly, including nested categories)
+collections:
+  posts:
+    output: true
+
+# Disable Jekyll's own category/tag handling interfering with ours
+safe: false

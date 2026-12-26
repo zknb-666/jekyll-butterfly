@@ -1,12 +1,51 @@
-<footer id="footer">
-  <div class="footer-other">
-    <div class="footer-copyright">
-      <span class="copyright">&copy; {{ site.data.butterfly.site_start_year }} - {{ site.time | date: '%Y' }} By {{ site.author.name | default: site.title }}</span>
-      <span class="framework-info">
-        <span>{{ site.data.languages[site.lang].footer.framework }} </span><a target="_blank" rel="noopener" href="https://jekyllrb.com">Jekyll</a>
-        <span class="footer-separator">|</span>
-        <span>{{ site.data.languages[site.lang].footer.theme }} </span><a target="_blank" rel="noopener" href="https://github.com/jerryc127/hexo-theme-butterfly">Butterfly {{ site.data.butterfly.theme_version }}</a>
-      </span>
-    </div>
-  </div>
-</footer>
+{% comment %} Port of layout/includes/footer.pug {% endcomment %}
+{% assign bf = site.data.butterfly %}
+{% assign now_year = site.time | date: '%Y' | plus: 0 %}
+{% if bf.footer.nav %}
+<div class="footer-flex">
+{% for block in bf.footer.nav %}
+<div class="footer-flex-items"{% if block.width %} style="flex-grow:{{ block.width }}"{% endif %}>
+{% for block_item in block.content %}
+<div class="footer-flex-item">
+<div class="footer-flex-title">{{ block_item.title }}</div>
+<div class="footer-flex-content">
+{% for sub in block_item.item %}
+{% if sub.html %}<div>{{ sub.html }}</div>
+{% elsif sub.url %}<a href="{{ sub.url }}" target="_blank" title="{{ sub.title }}">{{ sub.title }}</a>
+{% elsif sub.title %}<div>{{ sub.title }}</div>{% endif %}
+{% endfor %}
+</div>
+</div>
+{% endfor %}
+</div>
+{% endfor %}
+</div>
+{% endif %}
+<div class="footer-other">
+<div class="footer-copyright">
+{% if bf.footer.owner.enable %}
+{% assign since = bf.footer.owner.since %}
+<span class="copyright">
+{% if since and since != now_year %}&copy;&nbsp;{{ since }} - {{ now_year }} By {{ site.author }}
+{% else %}&copy;&nbsp;{{ now_year }} By {{ site.author }}{% endif %}
+</span>
+{% endif %}
+{% if bf.footer.copyright.enable %}
+{% assign v = false %}
+{% if bf.footer.copyright.version %}{% assign v = true %}{% endif %}
+<span class="framework-info">
+{% if bf.footer.owner.enable and bf.footer.nav %}
+<span class="footer-separator">|</span>
+{% endif %}
+<span>{{ site | t: 'footer.framework' }} </span>
+<a target="_blank" rel="noopener" href="https://jekyllrb.com">{% if v %}{{ bf.framework_name }} {{ site | bf_jekyll_version }}{% else %}{{ bf.framework_name }}{% endif %}</a>
+<span class="footer-separator">|</span>
+<span>{{ site | t: 'footer.theme' }} </span>
+<a target="_blank" rel="noopener" href="https://github.com/jerryc127/hexo-theme-butterfly">{% if v %}{{ bf.theme_name }} {{ bf.theme_version }}{% else %}{{ bf.theme_name }}{% endif %}</a>
+</span>
+{% endif %}
+</div>
+{% if bf.footer.custom_text %}
+<div class="footer_custom_text">{{ bf.footer.custom_text }}</div>
+{% endif %}
+</div>

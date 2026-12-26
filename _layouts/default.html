@@ -1,19 +1,39 @@
+{% comment %}
+  Butterfly layout — port of layout/includes/layout.pug
+  Page type resolution mirrors Hexo's getPageType().
+{% endcomment %}
+{% assign pt = page.layout | default: 'page' %}
+{% if pt == 'page' and page.type %}{% assign pt = page.type %}{% endif %}
+{% assign bf = site.data.butterfly %}
+{% comment %} Aside visibility: archive/tag/category follow aside.display.*, other pages follow front matter (layout.pug line 3-4) {% endcomment %}
+{% assign show_aside = page.aside %}
+{% if show_aside == nil %}{% assign show_aside = true %}{% endif %}
+{% if pt == 'archive' %}{% assign show_aside = bf.aside.display.archive %}
+{% elsif pt == 'tag' %}{% assign show_aside = bf.aside.display.tag %}
+{% elsif pt == 'category' %}{% assign show_aside = bf.aside.display.category %}{% endif %}
+{% if show_aside == nil %}{% assign show_aside = true %}{% endif %}
+{% if bf.aside.enable == false %}{% assign show_aside = false %}{% endif %}
 <!DOCTYPE html>
-<html lang="{{ site.lang | default: 'en' }}" data-theme="light">
-{% include head.html %}
+<html lang="{{ site.lang | default: 'en' }}" data-theme="{{ bf.display_mode | default: 'light' }}"{% if bf.aside.enable and bf.aside.hide %} class="hide-aside"{% endif %}>
+{% include head.html pt=pt %}
 <body>
-  <div class="{{ page.body_class | default: 'page' }}" id="body-wrap">
-    {% include site_header.html %}
-    <main class="layout" id="content-inner">
-      {{ content }}
-      {% unless page.hide_aside %}
-      {% include aside.html %}
-      {% endunless %}
-    </main>
-    {% include footer.html %}
-  </div>
-
-  {% include rightside.html %}
-  {% include scripts.html %}
+{% if bf.background %}
+  <div id="web_bg" class="bg-animation" style="{{ site | bf_bg_path: bf.background }}"></div>
+{% endif %}
+{% include sidebar.html %}
+<div class="{% if pt == 'post' %}post{% else %}page{% endif %}{% if page.type %} type-{{ page.type }}{% endif %}" id="body-wrap">
+{% include header.html pt=pt %}
+<main class="layout{% unless show_aside %} hide-aside{% endunless %}" id="content-inner">
+{{ content }}
+{% if show_aside %}
+{% include widget/index.html pt=pt %}
+{% endif %}
+</main>
+<footer id="footer"{% if bf.footer_img %} style="{{ site | bf_bg_path: bf.footer_img }}"{% endif %}>
+{% include footer.html %}
+</footer>
+</div>
+{% include rightside.html pt=pt %}
+{% include additional-js.html pt=pt %}
 </body>
 </html>

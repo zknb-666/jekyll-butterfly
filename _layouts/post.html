@@ -1,24 +1,51 @@
 ---
 layout: default
 page_type: post
-body_class: post
 ---
-
+{% assign bf = site.data.butterfly %}
+{% assign upd = page.updated | default: page.date %}
+{% assign comments_on = false %}
+{% if bf.comments.use.size > 0 and page.comments != false %}{% assign comments_on = true %}{% endif %}
 <div id="post">
-  <article class="container post-content" id="article-container">
-    {{ content }}
-  </article>
-
-  <nav class="pagination-post" id="pagination">
-    {% if page.previous.url %}
-    <a class="prev-post pull-left" href="{{ page.previous.url | relative_url }}" title="{{ page.previous.title }}">
-      <i class="fas fa-chevron-left"></i> {{ page.previous.title }}
-    </a>
-    {% endif %}
-    {% if page.next.url %}
-    <a class="next-post pull-right" href="{{ page.next.url | relative_url }}" title="{{ page.next.title }}">
-      {{ page.next.title }} <i class="fas fa-chevron-right"></i>
-    </a>
-    {% endif %}
-  </nav>
+{% if bf.noticeOutdate.enable and page.noticeOutdate != false %}
+{% capture notice %}{"limitDay":{{ bf.noticeOutdate.limit_day }},"messagePrev":{{ bf.noticeOutdate.message_prev | bf_json }},"messageNext":{{ bf.noticeOutdate.message_next | bf_json }},"postUpdate":{{ upd | bf_full_date: site | bf_json }}}{% endcapture %}
+{% if bf.noticeOutdate.position == 'top' %}
+<div id="post-outdate-notice" data="{{ notice | strip | escape }}" hidden></div>
+<article class="container post-content" id="article-container">
+{{ content }}
+</article>
+{% else %}
+<article class="container post-content" id="article-container">
+{{ content }}
+</article>
+<div id="post-outdate-notice" data="{{ notice | strip | escape }}" hidden></div>
+{% endif %}
+{% else %}
+<article class="container post-content" id="article-container">
+{{ content }}
+</article>
+{% endif %}
+{% include post/copyright.html %}
+<div class="tag_share">
+{% if page.tags.size > 0 and bf.post_meta.post.tags %}
+<div class="post-meta__tag-list">
+{% for tg in page.tags %}
+<a class="post-meta__tags" href="{{ site | bf_tag_url: tg }}">{{ tg }}</a>
+{% endfor %}
+</div>
+{% endif %}
+{% if bf.share.use %}
+{% include third-party/share.html %}
+{% endif %}
+</div>
+{% if bf.reward.enable and bf.reward.QR_code %}
+{% include post/reward.html %}
+{% endif %}
+{% include pagination.html mode='post' %}
+{% if bf.related_post.enable %}
+{{ page | bf_related_posts: site }}
+{% endif %}
+{% if comments_on %}
+{% include third-party/comments.html %}
+{% endif %}
 </div>

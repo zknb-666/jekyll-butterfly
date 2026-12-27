@@ -261,6 +261,8 @@ const assert = (cond, msg) => { if (!cond) throw new Error(msg) }
   // ---- Archive / tag / category ---------------------------------------------
   await check('archive: lists all 8 posts grouped by year with count', async () => {
     await page.goto(BASE + '/archives/', { waitUntil: 'networkidle' })
+    assert(await page.locator('#page-header #site-title').isVisible(), 'archive header title hidden')
+    assert((await page.locator('#page-header #site-title').textContent()).trim() === '归档', 'archive header title')
     assert((await page.locator('.article-sort-title').textContent()).trim() === '全部文章 - 8', 'title')
     assert(await page.locator('.article-sort-item.year').first().textContent() === '2025', 'year')
     assert(await page.locator('.article-sort-item:not(.year)').count() === 5, 'page 1 shows 5 items')
@@ -278,6 +280,19 @@ const assert = (cond, msg) => { if (!cond) throw new Error(msg) }
   await check('tags page: tag cloud lists all 9 tags', async () => {
     await page.goto(BASE + '/tags/', { waitUntil: 'networkidle' })
     assert(await page.locator('.tag-cloud-list a.tag-cloud-item').count() === 9, 'tag cloud')
+  })
+  await check('tags: Chinese URLs are encoded once and resolve', async () => {
+    const expected = '/tags/' + encodeURIComponent('前端') + '/'
+    await page.goto(BASE + '/', { waitUntil: 'networkidle' })
+    const asideHref = await page.locator('#aside-content .card-tags a', { hasText: '前端' }).getAttribute('href')
+    assert(asideHref === expected, 'aside href=' + asideHref)
+    await page.goto(BASE + '/tags/', { waitUntil: 'networkidle' })
+    const href = await page.locator('.tag-cloud-list a.tag-cloud-item', { hasText: '前端' }).getAttribute('href')
+    assert(href === expected, 'cloud href=' + href)
+    assert(!href.includes('%25'), 'double-encoded href=' + href)
+    const res = await page.goto(BASE + href, { waitUntil: 'networkidle' })
+    assert(res.status() === 200, 'status ' + res.status())
+    assert((await page.locator('.article-sort-title').textContent()).trim() === '标签 - 前端', 'tag title')
   })
   await check('categories page: nested category list', async () => {
     await page.goto(BASE + '/categories/', { waitUntil: 'networkidle' })

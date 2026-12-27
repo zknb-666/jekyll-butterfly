@@ -217,8 +217,15 @@ const assert = (cond, msg) => { if (!cond) throw new Error(msg) }
     await page.waitForTimeout(600)
     assert(!(await page.locator('.post-reward .reward-main').isVisible()), 'reward did not hide after pointer left')
   })
-  await check('post: prev/next pagination renders related posts', async () => {
-    assert(await page.locator('#pagination.pagination-post .pagination-related').count() >= 1, 'no pagination-related')
+  await check('post: prev/next pagination uses distinct adjacent posts', async () => {
+    const oldestHrefs = await page.locator('#pagination.pagination-post .pagination-related').evaluateAll(links => links.map(link => link.getAttribute('href')))
+    assert(oldestHrefs.length === 1 && oldestHrefs[0] === '/2025/02/20/markdown-syntax/', 'oldest post hrefs=' + oldestHrefs)
+    await page.goto(BASE + '/2025/04/05/jekyll-migration/', { waitUntil: 'networkidle' })
+    const hrefs = await page.locator('#pagination.pagination-post .pagination-related').evaluateAll(links => links.map(link => link.getAttribute('href')))
+    assert(hrefs.length === 2, 'expected two navigation links, got ' + hrefs)
+    assert(hrefs[0] === '/2025/05/18/life-diary/', 'previous post href=' + hrefs[0])
+    assert(hrefs[1] === '/2025/03/10/tag-plugins/', 'next post href=' + hrefs[1])
+    await page.goto(BASE + '/2025/01/15/hello-butterfly/', { waitUntil: 'networkidle' })
   })
   await check('post: related posts section recommends tag-sharing articles', async () => {
     assert(await page.locator('.relatedPosts .relatedPosts-list .pagination-related').count() >= 2, 'related posts <2')

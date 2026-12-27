@@ -101,7 +101,7 @@ category_img:
 category_per_img:
 
 # 页脚背景图片 / The background image of footer
-footer_img: false
+footer_img: /img/top-img.svg
 
 # 网站背景 / Website Background
 # 可设置为颜色、图片 URL，或包含颜色和/或图片 URL 的数组 / Can set it to color, image URL or an array containing colors and/or image URLs

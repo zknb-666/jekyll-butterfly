@@ -156,9 +156,15 @@ const assert = (cond, msg) => { if (!cond) throw new Error(msg) }
     assert((await page.locator('#post-meta .word-count').textContent()).trim() === '219', 'word count should be 219')
     assert(/1 分钟/.test(await page.locator('#post-meta .post-meta-wordcount').textContent()), 'min2read')
   })
-  await check('post: footer uses the post cover as its background', async () => {
+  await check('post: footer uses the post cover with a readability mask', async () => {
     const style = await page.locator('#footer').getAttribute('style')
     assert(/url\(\/img\/cover-1\.svg\)/.test(style || ''), 'footer style=' + style)
+    const mask = await page.locator('#footer').evaluate(el => {
+      const pseudo = getComputedStyle(el, '::before')
+      return { position: pseudo.position, background: pseudo.backgroundColor }
+    })
+    assert(mask.position === 'absolute', 'mask position=' + mask.position)
+    assert(mask.background === 'rgba(0, 0, 0, 0.3)', 'mask background=' + mask.background)
   })
   await check('post: outdate notice is injected above the article', async () => {
     assert(await page.locator('#post-outdate-notice').count() === 1, 'no #post-outdate-notice')
